@@ -1,0 +1,15 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+
+# AI / RAG (used starting Phase 3, declared now to lock versions)
+openai==1.58.1
+qdrant-client==1.12.1
+langchain==0.3.13
+langchain-openai==0.2.14
+langdetect==1.0.9
+
+# Utilities
+httpx==0.28.1
