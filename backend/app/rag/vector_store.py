@@ -18,6 +18,7 @@ from qdrant_client.models import (
     FieldCondition,
     Filter,
     MatchValue,
+    PayloadSchemaType,
     PointStruct,
     VectorParams,
 )
@@ -70,8 +71,19 @@ class VectorStore:
                 collection_name=self._collection_name,
                 vectors_config=VectorParams(size=self._vector_size, distance=Distance.COSINE),
             )
+            # Newer Qdrant Cloud clusters require an explicit index on any
+            # payload field used for filtering, or search() raises a 400
+            # Bad Request ("Index required but not found"). We filter by
+            # `language` on every search (see retriever.py), so this index
+            # must exist from the moment the collection is created —
+            # otherwise every fresh cluster hits this error on first use.
+            self._client.create_payload_index(
+                collection_name=self._collection_name,
+                field_name="language",
+                field_schema=PayloadSchemaType.KEYWORD,
+            )
             logger.info(
-                "Created Qdrant collection '%s' (size=%d, distance=cosine)",
+                "Created Qdrant collection '%s' (size=%d, distance=cosine) with 'language' payload index",
                 self._collection_name,
                 self._vector_size,
             )

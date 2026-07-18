@@ -1,13 +1,18 @@
 import type { Language } from "@/types/chat";
 
-export const SUGGESTED_QUESTIONS: string[] = [
-  "نبذة عن زيرو",
-  "خدمات زيرو",
-  "التواصل",
-  "الموارد البشرية",
-  "الوظائف",
-  "التدريب",
-  "المطبعة",
+export interface SuggestedQuestion {
+  label: string; // short text shown on the chip button
+  query: string; // full natural-language question actually sent to the backend
+}
+
+export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
+  { label: "نبذة عن زيرو", query: "نبذة عن شركة زيرو" },
+  { label: "خدمات زيرو", query: "ما هي الخدمات التي تقدمها زيرو؟" },
+  { label: "التواصل", query: "كيف يمكنني التواصل مع زيرو؟" },
+  { label: "الموارد البشرية", query: "ما هو رقم الموارد البشرية لدى شركة زيرو؟" },
+  { label: "الوظائف", query: "كيفية التقديم على زيرو؟" },
+  { label: "التدريب", query: "ما هي فرص التدريب في زيرو؟" },
+  { label: "المطبعة", query: "ما هي خدمات المطبعة؟" },
 ];
 
 export const UI_TEXT = {
