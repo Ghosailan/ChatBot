@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     # Minimum cosine similarity score required to attempt an answer.
     # Below this, the bot returns the "information not available" fallback.
     RAG_SIMILARITY_THRESHOLD: float = 0.55
+    # Hard floor BELOW which we never even call the LLM — protects against
+    # cost waste and hallucination risk on clearly off-topic queries.
+    # Between this and RAG_SIMILARITY_THRESHOLD is an "uncertain zone":
+    # the LLM is still asked to answer, but with an added instruction to
+    # only use genuinely relevant retrieved content and to honestly say
+    # so (in its own words) if nothing actually answers the question,
+    # rather than us pre-emptively refusing. This mirrors how a more
+    # flexible agent would use judgment on borderline matches, without
+    # the complexity/cost of a full iterative agent loop.
+    RAG_MIN_THRESHOLD: float = 0.25
 
     # --- Default / primary language ---
     # Arabic-first per requirement #3. English support is designed in but

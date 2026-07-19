@@ -45,6 +45,21 @@ _CONTEXT_HEADER = {
     Language.EN: "Available information about ZERO:",
 }
 
+_UNCERTAINTY_NOTICE = {
+    Language.AR: (
+        "\n\nملاحظة: المعلومات المسترجعة أعلاه قد لا تكون كلها مرتبطة تمامًا بسؤال المستخدم. "
+        "استخدم فقط الأجزاء التي تجيب فعليًا على السؤال. إذا لم تكن أي منها كافية أو ذات صلة حقيقية، "
+        "أخبر المستخدم بذلك بأسلوبك الطبيعي الخاص (بدون استخدام جملة ثابتة أو مكررة)، واقترح عليه "
+        "التواصل مع فريق خدمة عملاء ZERO."
+    ),
+    Language.EN: (
+        "\n\nNote: the retrieved information above may not all be fully relevant to the user's "
+        "question. Only use the parts that genuinely answer it. If none of it is sufficient or "
+        "truly relevant, tell the user so in your own natural words (not a fixed or repeated "
+        "sentence), and suggest they contact ZERO's customer service team."
+    ),
+}
+
 
 def get_system_prompt(language: Language) -> str:
     return SYSTEM_PROMPT_AR if language == Language.AR else SYSTEM_PROMPT_EN
@@ -66,3 +81,11 @@ def format_context_block(chunks: list[RetrievedChunk], language: Language) -> st
 
     numbered = "\n\n".join(f"{i + 1}. {chunk.content}" for i, chunk in enumerate(chunks))
     return f"{header}\n\n{numbered}"
+
+
+def append_uncertainty_notice(context_block: str, language: Language) -> str:
+    """Appended to the context block only in the 'uncertain zone' — see
+    RAG_MIN_THRESHOLD in config.py — so the model knows to use its own
+    judgment about relevance instead of assuming everything retrieved
+    directly answers the question."""
+    return context_block + _UNCERTAINTY_NOTICE.get(language, _UNCERTAINTY_NOTICE[Language.AR])

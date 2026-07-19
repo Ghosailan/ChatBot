@@ -14,7 +14,7 @@ from openai import AsyncOpenAI, OpenAIError
 
 from app.config import settings
 from app.core.exceptions import LLMGenerationError
-from app.rag.prompts import format_context_block, get_system_prompt
+from app.rag.prompts import append_uncertainty_notice, format_context_block, get_system_prompt
 from app.schemas.chat import ChatMessage, MessageRole
 from app.schemas.knowledge import Language
 from app.schemas.rag import RetrievedChunk
@@ -41,15 +41,24 @@ class ResponseGenerator:
         context_chunks: list[RetrievedChunk],
         history: list[ChatMessage],
         language: Language,
+        low_confidence: bool = False,
     ) -> str:
         """
         Build the full message list (system+context, history, query) and
-        call OpenAI. Only called when the retriever is confident enough
-        that grounded context exists — callers are responsible for the
-        fallback path (see rag/pipeline.py) so this function never has to
-        guess whether it should answer.
+        call OpenAI. Only called when the retriever found at least a weak
+        match — the hard "definitely nothing relevant" fallback path
+        (see rag/pipeline.py, RAG_MIN_THRESHOLD) never reaches here.
+
+        `low_confidence=True` (the "uncertain zone" between
+        RAG_MIN_THRESHOLD and RAG_SIMILARITY_THRESHOLD) appends an extra
+        instruction telling the model the retrieved context may only be
+        partially relevant, so it should use its own judgment rather than
+        assume every retrieved chunk answers the question.
         """
-        system_content = f"{get_system_prompt(language)}\n\n{format_context_block(context_chunks, language)}"
+        context_block = format_context_block(context_chunks, language)
+        if low_confidence:
+            context_block = append_uncertainty_notice(context_block, language)
+        system_content = f"{get_system_prompt(language)}\n\n{context_block}"
 
         messages: list[dict] = [{"role": "system", "content": system_content}]
 
